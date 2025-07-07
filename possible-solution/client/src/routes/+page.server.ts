@@ -9,21 +9,22 @@
 export async function load({ fetch }) {
   const res = await fetch(`http://localhost:5000/airports`);
   const airports = await res.json();
-  // console.log({airports})
-  return {airports};
+  return { airports };
 }
 
 export const actions = {
-  getDelay: async ({fetch, request}) => {
-    // get form data
+  getDelay: async ({ fetch, request }) => {
     const data = await request.formData();
+    const day_of_week = Number(data.get('day'));
+    const airport_id = Number(data.get('airport'));
 
-    const day_of_week = data.get('day');
-    const airport_id = data.get('airport');
-
-    // make request to server
-    const res = await fetch(`http://localhost:5000/predict?day_of_week=${day_of_week}&airport_id=${airport_id}`)
+    // POST to /predict with JSON body
+    const res = await fetch(`http://localhost:5000/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ day_of_week, airport_id })
+    });
     const result = await res.json();
-    return {result};
+    return { result };
   }
-}
+};

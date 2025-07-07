@@ -1,51 +1,52 @@
 <script lang="ts">
     import type { Airport } from "$lib";
     export let data;
-
     export let form;
 
-    const airports: Airport[] = data.airports;
+    // Use the correct keys from the API response
+    const airports: Airport[] = data.airports.map((a: any) => ({ id: a.AirportID, name: a.AirportName }));
 
-    // create an array of days for display
-    // include the name starting with Monday and a value of 1
-    // end with Sunday as 7
-    const days = Array.from({length: 7}, (_, i) => {
-        return {
-            name: new Intl.DateTimeFormat('en-US', { weekday: 'long'}).format(new Date(0, 0, i + 1)),
-            value: i + 1
-        }
-    });
+    // Days of the week, Monday=1 ... Sunday=7
+    const days = [
+        { name: 'Monday', value: 1 },
+        { name: 'Tuesday', value: 2 },
+        { name: 'Wednesday', value: 3 },
+        { name: 'Thursday', value: 4 },
+        { name: 'Friday', value: 5 },
+        { name: 'Saturday', value: 6 },
+        { name: 'Sunday', value: 7 }
+    ];
 
     if(form && form.result) {
         console.log(form.result);
     }
 </script>
 
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://kit.svelte.dev">kit.svelte.dev</a> to read the documentation</p>
+<h1>Flight Delay Prediction</h1>
 
 <form method="POST" action="?/getDelay">
-
-    <!-- create dropdown list of airports with id as key -->
-    <select name="airport">
+    <select name="airport" required>
+        <option value="" disabled selected>Select airport</option>
         {#each airports as airport (airport.id)}
             <option value={airport.id}>{airport.name}</option>
         {/each}
     </select>
 
-    <!-- create dropdown list of days with value as key -->
-    <select name="day">
+    <select name="day" required>
+        <option value="" disabled selected>Select day</option>
         {#each days as day (day.value)}
             <option value={day.value}>{day.name}</option>
         {/each}
     </select>
     <br>
-
     <button type="submit">Find delay</button>
 </form>
 
 <br />
 
 {#if form && form.result}
-    <div>There is a {Math.round(form.result.delay * 100)}% chance of a delay. We are {Math.round(form.result.certainty * 100)}% sure.</div>
+    <div>
+        There is a {Math.round(form.result.probability_delayed * 100)}% chance of a delay.<br>
+        Confidence: {form.result.confidence_percent}%
+    </div>
 {/if}
